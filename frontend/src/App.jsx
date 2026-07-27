@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 import Companies from "./pages/Companies";
+import CompanyDetail from "./pages/CompanyDetail";
 import Invoices from "./pages/Invoices";
 import Claims from "./pages/Claims";
 import Plans from "./pages/Plans";
@@ -14,6 +15,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/companies" element={<Companies />} />
+          <Route path="/companies/:id" element={<CompanyDetail />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/claims" element={<Claims />} />
           <Route path="/plans" element={<Plans />} />

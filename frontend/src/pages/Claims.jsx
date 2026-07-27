@@ -93,7 +93,7 @@ export default function Claims() {
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ fontSize: 14 }}>{c.amount_claimed.toFixed(2)} € demandé</span>
-                {c.amount_reimbursed && (
+                {c.amount_reimbursed != null && (
                   <span style={{ fontWeight: 700, color: "#1a7f37" }}>→ {c.amount_reimbursed.toFixed(2)} € remboursé</span>
                 )}
                 <Badge status={c.status} />

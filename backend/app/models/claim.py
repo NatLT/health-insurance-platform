@@ -31,7 +31,7 @@ class Claim(db.Model):
             "category": self.category,
             "description": self.description,
             "amount_claimed": float(self.amount_claimed),
-            "amount_reimbursed": float(self.amount_reimbursed) if self.amount_reimbursed else None,
+            "amount_reimbursed": float(self.amount_reimbursed) if self.amount_reimbursed is not None else None,
             "status": self.status,
             "submitted_at": self.submitted_at.isoformat(),
             "processed_at": self.processed_at.isoformat() if self.processed_at else None,
