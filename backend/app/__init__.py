@@ -1,7 +1,8 @@
-from flask import Flask
+from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
 
 db = SQLAlchemy()
 migrate = Migrate()
@@ -34,5 +35,18 @@ def create_app(config=None):
     app.register_blueprint(subscriptions_bp, url_prefix="/api/subscriptions")
     app.register_blueprint(invoices_bp, url_prefix="/api/invoices")
     app.register_blueprint(claims_bp, url_prefix="/api/claims")
+
+    # ── Centralized error handlers ────────────────────────────────────
+
+    @app.errorhandler(HTTPException)
+    def handle_http_error(e):
+        """Return JSON instead of HTML for all HTTP errors (400, 404, 405…)."""
+        return jsonify(error=e.description, status=e.code), e.code
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(e):
+        """Catch-all: log and return a generic 500 JSON response."""
+        app.logger.exception("Unhandled exception: %s", e)
+        return jsonify(error="Internal server error"), 500
 
     return app
