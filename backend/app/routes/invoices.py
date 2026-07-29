@@ -7,11 +7,42 @@ from app.services.billing import billing_engine
 
 bp = Blueprint("invoices", __name__)
 
+VALID_STATUSES = {"pending", "paid", "failed", "void"}
+
 
 @bp.get("/")
 def list_invoices():
-    invoices = Invoice.query.order_by(Invoice.issued_at.desc()).all()
-    return jsonify([i.to_dict() for i in invoices])
+    """
+    List invoices with optional filters and pagination.
+
+    Query params:
+      status      — filter by status (pending, paid, failed, void)
+      company_id  — filter by company
+      page        — page number (default: 1)
+      per_page    — items per page (default: 20, max: 100)
+    """
+    status = request.args.get("status")
+    company_id = request.args.get("company_id", type=int)
+    page = request.args.get("page", 1, type=int)
+    per_page = min(request.args.get("per_page", 20, type=int), 100)
+
+    if status and status not in VALID_STATUSES:
+        abort(400, f"Invalid status. Must be one of: {', '.join(VALID_STATUSES)}")
+
+    query = Invoice.query.order_by(Invoice.issued_at.desc())
+    if status:
+        query = query.filter_by(status=status)
+    if company_id:
+        query = query.filter_by(company_id=company_id)
+
+    pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+    return jsonify({
+        "items": [i.to_dict() for i in pagination.items],
+        "total": pagination.total,
+        "page": pagination.page,
+        "per_page": per_page,
+        "pages": pagination.pages,
+    })
 
 
 @bp.get("/<int:invoice_id>")
@@ -30,10 +61,16 @@ def generate_invoice():
       - year (int)
       - month (int)   — generates for the full calendar month
     """
-    data = request.get_json()
+    data = request.get_json() or {}
     required = ["subscription_id", "year", "month"]
     if missing := [f for f in required if data.get(f) is None]:
         abort(400, f"Missing fields: {', '.join(missing)}")
+
+    year, month = data["year"], data["month"]
+    if not (1 <= month <= 12):
+        abort(400, "month must be between 1 and 12")
+    if year < 2000 or year > 2100:
+        abort(400, "year out of valid range")
 
     sub = Subscription.query.get_or_404(data["subscription_id"])
     if sub.status != "active":
