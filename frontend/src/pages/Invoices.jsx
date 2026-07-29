@@ -3,7 +3,8 @@ import { useFetch, api } from "../hooks/useFetch";
 import Badge from "../components/Badge";
 
 export default function Invoices() {
-  const { data: invoices, loading } = useFetch("/api/invoices/");
+  const { data: invoicesResp, loading } = useFetch("/api/invoices/");
+  const invoices = invoicesResp?.items ?? invoicesResp;
   const { data: subscriptions } = useFetch("/api/subscriptions/");
   const [form, setForm] = useState({ subscription_id: "", year: new Date().getFullYear(), month: new Date().getMonth() + 1 });
   const [expanded, setExpanded] = useState(null);

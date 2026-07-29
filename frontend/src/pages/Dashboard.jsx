@@ -12,8 +12,11 @@ function StatCard({ label, value, sub }) {
 
 export default function Dashboard() {
   const { data: companies } = useFetch("/api/companies/");
-  const { data: invoices } = useFetch("/api/invoices/");
-  const { data: claims } = useFetch("/api/claims/");
+  const { data: invoicesResp } = useFetch("/api/invoices/");
+  const { data: claimsResp } = useFetch("/api/claims/");
+
+  const invoices = invoicesResp?.items ?? invoicesResp;
+  const claims = claimsResp?.items ?? claimsResp;
 
   const pending = invoices?.filter((i) => i.status === "pending").length;
   const pendingClaims = claims?.filter((c) => c.status === "pending").length;

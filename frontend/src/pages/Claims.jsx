@@ -5,7 +5,8 @@ import Badge from "../components/Badge";
 const CATEGORIES = ["general", "specialist", "dental", "optical", "pharmacy", "hospital"];
 
 export default function Claims() {
-  const { data: claims, loading } = useFetch("/api/claims/");
+  const { data: claimsResp, loading } = useFetch("/api/claims/");
+  const claims = claimsResp?.items ?? claimsResp;
   const { data: companies } = useFetch("/api/companies/");
   const [selectedCompany, setSelectedCompany] = useState("");
   const { data: members } = useFetch(selectedCompany ? `/api/companies/${selectedCompany}/members` : null);
@@ -93,7 +94,7 @@ export default function Claims() {
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ fontSize: 14 }}>{c.amount_claimed.toFixed(2)} € demandé</span>
-                {c.amount_reimbursed != null && (
+                {c.amount_reimbursed && (
                   <span style={{ fontWeight: 700, color: "#1a7f37" }}>→ {c.amount_reimbursed.toFixed(2)} € remboursé</span>
                 )}
                 <Badge status={c.status} />
