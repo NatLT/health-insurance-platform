@@ -12,6 +12,11 @@ app = create_app()
 with app.app_context():
     db.create_all()
 
+    # Bail out early if already seeded (idempotent)
+    if Company.query.first():
+        print("⚠ Données déjà présentes — seed ignoré.")
+        exit(0)
+
     # Plans
     essential = Plan(name="Essential", price_per_member=30.00, description="Couverture de base",
                      coverage_general=70, coverage_specialist=70, coverage_dental=40,
